@@ -3,3 +3,6 @@ packer_compiled.lua
 .DS_Store
 tags
 *.log
+
+# Symlink to ~/.dotfiles_secret/noctalia/calendars.toml (private ICS links)
+noctalia/shell/calendars.toml
