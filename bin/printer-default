@@ -1,0 +1,33 @@
+#!/bin/bash
+# Set the default CUPS printer to the first preferred printer that is
+# currently discoverable (office Lexmark vs. home HP). Printers here are
+# mDNS/IPP-discovered, so only the one on the current network shows up.
+#
+# ~/.cups/lpoptions is written directly: `lpoptions` drops options of printers
+# that are not currently visible, which would lose the other site's settings.
+
+PREFERRED=(
+    Lexmark_NA_Kit_CX950se          # office
+    HP_LaserJet_400_M401dn_132FB9_1 # home
+)
+OPTIONS="sides=two-sided-long-edge"   # per-printer defaults (duplex)
+
+available=$(lpstat -e 2>/dev/null)
+chosen=
+for p in "${PREFERRED[@]}"; do
+    if grep -qxF "$p" <<<"$available"; then chosen=$p; break; fi
+done
+[[ -n $chosen ]] || { echo "No preferred printer found on this network" >&2; exit 1; }
+
+file=$HOME/.cups/lpoptions
+mkdir -p "$(dirname "$file")"
+new=$(
+    # keep unrelated lines, drop ours and any Default
+    grep -vE "^(Default |Dest ($(IFS='|'; echo "${PREFERRED[*]}"))( |$))" "$file" 2>/dev/null
+    for p in "${PREFERRED[@]}"; do echo "Dest $p $OPTIONS"; done
+    echo "Default $chosen"
+)
+if [[ "$new" != "$(cat "$file" 2>/dev/null)" ]]; then
+    printf '%s\n' "$new" >"$file"
+fi
+echo "Default printer: $chosen"

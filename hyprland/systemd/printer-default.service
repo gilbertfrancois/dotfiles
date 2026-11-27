@@ -1,0 +1,8 @@
+[Unit]
+Description=Set default printer based on the current network
+
+[Service]
+Type=oneshot
+ExecStart=%h/.local/bin/printer-default
+# Exits 1 when no preferred printer is visible (e.g. travelling); not a failure.
+SuccessExitStatus=1

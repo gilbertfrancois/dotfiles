@@ -1,0 +1,9 @@
+[Unit]
+Description=Periodically set default printer based on the current network
+
+[Timer]
+OnStartupSec=30
+OnUnitActiveSec=2min
+
+[Install]
+WantedBy=timers.target

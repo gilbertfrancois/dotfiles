@@ -101,4 +101,15 @@ systemctl --user enable hypridle.service
 echo "  hypridle.service: gated to Hyprland sessions only"
 
 echo ""
+echo "==> Default printer (office Lexmark / home HP, picked by network)"
+link "$DOTFILES_ROOT/bin/printer-default" "$HOME/.local/bin/printer-default"
+link "$DOTFILES/systemd/printer-default.service" "$HOME/.config/systemd/user/printer-default.service"
+link "$DOTFILES/systemd/printer-default.timer" "$HOME/.config/systemd/user/printer-default.timer"
+systemctl --user daemon-reload
+systemctl --user enable --now printer-default.timer
+echo "  printer-default.timer: enabled and running"
+"$HOME/.local/bin/printer-default" || true
+echo "  duplex default for both printers is written by printer-default"
+
+echo ""
 echo "Done. Log out and back in (or restart Hyprland) for all changes to take effect."
