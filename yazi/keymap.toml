@@ -1,0 +1,9 @@
+# Print the selected files, or the hovered file if nothing is selected (%s),
+# show the result as a desktop notification, then clear the selection.
+[[mgr.prepend_keymap]]
+on   = "<C-p>"
+run  = [
+    'shell -- notify-send -a yazi "Print" "$(lp -- %s 2>&1)"',
+    "escape",
+]
+desc = "Print selection to default printer"
