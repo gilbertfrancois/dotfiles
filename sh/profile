@@ -5,9 +5,9 @@ export PATH=${PATH}:/usr/local/cuda/bin:/opt/ngc-cli
 # GStreamer (macOS)
 export PATH="/Library/Frameworks/GStreamer.framework/Commands":${PATH}
 
-# Qt
-# export QT_LIBRARY_PATH=${HOME}/Development/lib/Qt5.12.0/5.12.0/clang_64
-# export PATH=${QT_LIBRARY_PATH}/bin:${PATH}
+ 
+# Kubernetes
+export KUBECONFIG=/etc/rancher/k3s/k3s.yaml
 
 # Private bin folder
 export PATH="${HOME}/.bin:${HOME}/.local/bin:${PATH}"
@@ -24,6 +24,8 @@ eval "$(pyenv init --path)"
 export PATH="${HOME}/.poetry/bin:${PATH}"
 export PYTHON_KEYRING_BACKEND=keyring.backends.fail.Keyring
 
+# Brew
+export PATH=/opt/homebrew/sbin:/opt/homebrew/bin:${PATH}
 
 export USER_ID=$(id -u)
 export GROUP_ID=$(id -g)
@@ -38,13 +40,13 @@ export PATH=${HOME}/.cargo/bin:${PATH}
 alias ll='ls -lFh'
 alias la='ls -A'
 alias l='ls -CF'
-# alias nvim='PATH={HOME}/.local/share/nvim/lib/python/bin:${HOME}/.local/share/nvim/lib/node/bin:${PATH} nvim'
-
-export PATH=/opt/nvim/bin:${PATH}
-alias ztheme='(){ export ZSH_THEME="$@" && source $ZSH/oh-my-zsh.sh }'
 alias texfolder='cd /Users/gilbert/Library/Mobile\ Documents/com~apple~CloudDocs/Gilbert/Documents/Texpad'
-
 alias mkmov='ffmpeg -framerate 25 -start_number $(ls -1 *.jpg | awk -F"[.]" "{print \$1}" | sort -n | head -n 1) -i %08d.jpg -c:v libx264 -pix_fmt yuv420p movie.mp4'
+alias ztheme='(){ export ZSH_THEME="$@" && source $ZSH/oh-my-zsh.sh }'
+
+# nvim
+export EDITOR='nvim'
+export PATH=/opt/nvim/bin:${PATH}
 
 
 # Preferred editor for local and remote sessions
@@ -54,10 +56,7 @@ alias mkmov='ffmpeg -framerate 25 -start_number $(ls -1 *.jpg | awk -F"[.]" "{pr
     #export EDITOR='nvim'
 #fi
 
-export EDITOR='nvim'
 
-# Brew
-export PATH=/opt/homebrew/sbin:/opt/homebrew/bin:${PATH}
 
 # for mosh
 export LANG="en_US.UTF-8"
@@ -75,7 +74,7 @@ function apup() {
         echo "Use relative path from the ava-x/apothecary folder, example: "
         echo "   apup some_folder/some_file"
     else
-        aws --profile ava-x-skuld s3 sync --sse AES256 ${HOME}/ava-x/apothecary/$1 s3://apothecary.smbh.ch/$1
+        aws --profile ava-x-skuld s3 sync --sse AES256 ${HOME}/ava-x/apothecary/$1 s3://apothecary.ava-x.ai/$1
     fi
 }
 
@@ -85,7 +84,7 @@ function apdown() {
         echo "Use relative path from the ava-x/apothecary folder, example: "
         echo "   apdown some_folder/some_file"
     else
-        aws --profile ava-x-skuld s3 sync --sse AES256 s3://apothecary.smbh.ch/$1 ${HOME}/ava-x/apothecary/$1
+        aws --profile ava-x-skuld s3 sync --sse AES256 s3://apothecary.ava-x.ai/$1 ${HOME}/ava-x/apothecary/$1
     fi
 }
 
@@ -94,45 +93,10 @@ function aprm() {
         echo "Use relative path from the ava-x/apothecary folder, example: "
         echo "   aprm some_folder/some_file"
     else
-        aws --profile ava-x-skuld s3 rm --recursive s3://apothecary.smbh.ch/$1
+        aws --profile ava-x-skuld s3 rm --recursive s3://apothecary.ava-x.ai/$1
     fi
 }
 
-# example: apls data/unittest/
-function apls() {
-    aws --profile ava-x-skuld s3 ls s3://apothecary.smbh.ch/$1 
-}
-
-# example: dataup copy myfile.tar data/data/
-#          dataup sync myfolder/ data/data/myfolder/
-function dataup() {
-    if [ $# -eq 0 ]; then
-        echo "example: "
-        echo "   dataup sync myfolder/ data/data/myfolder/"
-        echo "   dataup cp myfile.tar data/data/"
-    else
-        aws --profile ava-x-skuld s3 $1 --sse AES256 $2 s3://data-gilbert.ava-x.ch/$3
-    fi
-}
-
-function datadown() {
-    if [ $# -eq 0 ]; then
-        echo "example: "
-        echo "   datadown sync data/data/myfolder/ myfolder/"
-        echo "   datadown cp data/data/ myfile.tar"
-    else
-       aws --profile ava-x-skuld s3 $1 --sse AES256 s3://data-gilbert.ava-x.ch/$2 $3
-    fi
-}
-
-function datals() {
-    if [ $# -eq 0 ]; then
-        echo "example: "
-        echo "   datals data/"
-    else
-       aws --profile ava-x-skuld s3 ls s3://data-gilbert.ava-x.ch/$1
-    fi
-}
 
 function enc() {
     if [ $# -eq 0 ]; then
@@ -156,13 +120,18 @@ function dec() {
 }
 
 function setup_disk_enc() {
-    # $1 device, e.g. /dev/sda1
-    # $2 mount point, e.g. mydata (will be converted to /mnt/mydata)
-    sudo cryptsetup luksFormat --type luks2 $1
-    sudo cryptsetup open --type luks2 $1
-    sudo mkfs.ext4 /dev/mapper/$2
-    mkdir -p /mnt/$2
-    sudo mount /dev/mapper/$2 /mnt/$2
+    if [ $# -eq 0 ]; then
+        echo "example: "
+        echo "   setup_disk_enc /dev/sda1 mydata"
+    else
+        # $1 device, e.g. /dev/sda1
+        # $2 mount point, e.g. mydata (will be converted to /mnt/mydata)
+        sudo cryptsetup luksFormat --type luks2 $1
+        sudo cryptsetup open --type luks2 $1
+        sudo mkfs.ext4 /dev/mapper/$2
+        mkdir -p /mnt/$2
+        sudo mount /dev/mapper/$2 /mnt/$2
+    fi
 }
 
 function mount_enc() {
