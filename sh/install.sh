@@ -43,10 +43,10 @@ function install_oh_my_zsh {
 
 install_oh_my_zsh
 link sh/zshrc .zshrc
-link sh/profile .profile
+# NOTE: do not link sh/profile to ~/.profile. GDM sources ~/.profile with
+# /bin/sh (dash) and sh/profile uses bashisms, which breaks the graphical login.
 
 echo "--- Adding stuff to the shell profile."
 add_env bash_profile
 add_env bashrc
-add_env profile
 
