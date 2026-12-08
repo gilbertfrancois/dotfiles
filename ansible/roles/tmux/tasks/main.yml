@@ -5,3 +5,9 @@
     dest: "{{ home_dir }}/.config/tmux"
     state: link
     force: true
+
+- name: Fetch tmux plugin submodules
+  ansible.builtin.command:
+    cmd: git submodule update --init --recursive tmux/plugins
+    chdir: "{{ dotfiles_dir }}"
+  changed_when: false
