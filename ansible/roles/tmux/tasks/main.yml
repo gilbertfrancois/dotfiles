@@ -1,7 +1,7 @@
 ---
-- name: Symlink tmux.conf into HOME
+- name: Symlink tmux config dir into XDG config
   ansible.builtin.file:
-    src: "{{ dotfiles_dir }}/tmux/tmux.conf"
-    dest: "{{ home_dir }}/.tmux.conf"
+    src: "{{ dotfiles_dir }}/tmux"
+    dest: "{{ home_dir }}/.config/tmux"
     state: link
     force: true

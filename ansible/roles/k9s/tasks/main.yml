@@ -1,0 +1,7 @@
+---
+- name: Symlink k9s config directory into XDG config home
+  ansible.builtin.file:
+    src: "{{ dotfiles_dir }}/k9s"
+    dest: "{{ xdg_config_home }}/k9s"
+    state: link
+    force: true

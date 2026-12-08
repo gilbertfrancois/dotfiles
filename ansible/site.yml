@@ -5,6 +5,7 @@
   roles:
     - tmux
     - bbplayer
+    - k9s
 
 - name: Fedora system packages and tweaks
   hosts: localhost
