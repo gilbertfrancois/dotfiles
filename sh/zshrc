@@ -74,55 +74,14 @@ plugins=(git virtualenv docker docker-compose kubectl)
 
 source $ZSH/oh-my-zsh.sh
 
-# User configuration
-
-# export MANPATH="/usr/local/man:$MANPATH"
-
-# You may need to manually set your language environment
-# export LANG=en_US.UTF-8
-
-# Preferred editor for local and remote sessions
-# if [[ -n $SSH_CONNECTION ]]; then
-#     export EDITOR='nvim'
-# else
-#     export EDITOR='nvim'
-# fi
-
-# Compilation flags
-# export ARCHFLAGS="-arch x86_64"
-
-# Set personal aliases, overriding those provided by oh-my-zsh libs,
-# plugins, and themes. Aliases can be placed here, though oh-my-zsh
-# users are encouraged to define aliases within the ZSH_CUSTOM folder.
-# For a full list of active aliases, run `alias`.
-#
-# Example aliases
-# alias zshconfig="mate ~/.zshrc"
-# alias ohmyzsh="mate ~/.oh-my-zsh"
-#
-source ${HOME}/.dotfiles/sh/profile
+if [ -f ${HOME}/.dotfiles/sh/profile ]; then
+    source ${HOME}/.dotfiles/sh/profile
+fi
 if [ -f ${HOME}/.dotfiles_secret/sh/profile ]; then
     source ${HOME}/.dotfiles_secret/sh/profile
 fi
 
-eval "$(fzf --zsh)"
 # alias nvim='PATH=/Users/gilbert/.local/share/nvim/lib/python/bin:/Users/gilbert/.local/share/nvim/lib/node/bin:/opt/nvim/bin:${PATH} nvim'
 
-export GI_TYPELIB_PATH=/Library/Frameworks/GStreamer.framework/Versions/Current/lib/girepository-1.0
-export LD_LIBRARY_PATH=/Library/Frameworks/GStreamer.framework/Versions/Current/lib
-# The following lines have been added by Docker Desktop to enable Docker CLI completions.
-fpath=(/Users/gilbert/.docker/completions $fpath)
-autoload -Uz compinit
-compinit
-# End of Docker CLI completions
 echo "ZSHRC loaded"
-export PYENV_ROOT="$HOME/.pyenv"
-export PATH="$PYENV_ROOT/bin:$PATH"
-eval "$(pyenv init --path)"
 
-# Keep TERM_BACKGROUND in sync with the live desktop theme.
-# foot-color-monitor writes the current scheme here on every change,
-# overriding the stale value set at login time by profile.
-_cs_file="${XDG_RUNTIME_DIR:-/run/user/$UID}/color-scheme"
-[[ -f "$_cs_file" ]] && export TERM_BACKGROUND=$(< "$_cs_file")
-unset _cs_file
