@@ -40,7 +40,9 @@ export GROUP_ID=$(id -g)
 export PATH=${HOME}/.cargo/bin:${PATH}
 
 # fzf
-eval "$(fzf --zsh)"
+if [ -n "$ZSH_VERSION" ]; then
+    eval "$(fzf --zsh)"
+fi
 
 # some more ls aliases
 alias ll='ls -lFh'
